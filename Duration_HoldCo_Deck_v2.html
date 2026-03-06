@@ -1,0 +1,679 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Duration Capital Partners – Holding Company</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --navy: #0D1B3E;
+    --gold: #C8952A;
+    --sand: #F2EDE3;
+    --white: #FFFFFF;
+    --slate: #3C4A5C;
+    --mist: #E8EDF4;
+    --steel: #1B3A6B;
+    --red: #C0392B;
+    --green: #1A6B3C;
+  }
+  body { font-family: Calibri, 'Segoe UI', Arial, sans-serif; background: #1a1a2e; color: var(--navy); overflow: hidden; }
+  
+  /* NAV */
+  #nav { position: fixed; top: 0; left: 0; right: 0; z-index: 100; background: rgba(13,27,62,0.97); display: flex; align-items: center; padding: 10px 24px; gap: 12px; box-shadow: 0 2px 16px rgba(0,0,0,0.4); }
+  #nav .logo { font-family: Georgia, serif; color: var(--white); font-size: 13px; font-weight: bold; flex: 1; }
+  #nav .logo span { color: var(--gold); }
+  .nav-btn { background: none; border: 1px solid rgba(200,149,42,0.4); color: #aab; font-size: 11px; padding: 5px 12px; cursor: pointer; border-radius: 3px; transition: all 0.2s; }
+  .nav-btn:hover { border-color: var(--gold); color: var(--gold); }
+  #slideCounter { color: var(--gold); font-size: 12px; font-weight: bold; min-width: 60px; text-align: center; }
+  
+  /* SLIDES */
+  #deck { position: fixed; top: 52px; left: 0; right: 0; bottom: 0; perspective: 1200px; }
+  .slide { position: absolute; inset: 0; display: none; overflow: hidden; }
+  .slide.active { display: flex; flex-direction: column; }
+  
+  /* FOOTER */
+  .footer { background: var(--gold); color: white; font-size: 9px; padding: 5px 16px; flex-shrink: 0; }
+  
+  /* PROGRESS */
+  #progress { position: fixed; bottom: 0; left: 0; right: 0; height: 3px; background: rgba(255,255,255,0.1); z-index: 200; }
+  #progressBar { height: 100%; background: var(--gold); transition: width 0.3s ease; }
+  
+  /* DOT NAV */
+  #dots { position: fixed; bottom: 10px; left: 50%; transform: translateX(-50%); display: flex; gap: 6px; z-index: 200; }
+  .dot { width: 7px; height: 7px; border-radius: 50%; background: rgba(255,255,255,0.25); cursor: pointer; transition: all 0.2s; }
+  .dot.active { background: var(--gold); transform: scale(1.3); }
+
+  /* ─── SLIDE 1: COVER ─── */
+  #s1 { background: var(--navy); }
+  .s1-left { flex: 1; padding: 40px 48px; border-left: 7px solid var(--gold); display: flex; flex-direction: column; justify-content: center; }
+  .s1-chip { background: var(--gold); color: white; font-size: 9px; font-weight: bold; letter-spacing: 3px; padding: 5px 14px; display: inline-block; margin-bottom: 24px; }
+  .s1-title { font-family: Georgia, serif; font-size: clamp(36px, 5vw, 64px); color: white; font-weight: bold; line-height: 1.08; }
+  .s1-sub { font-family: Georgia, serif; font-size: clamp(20px, 3vw, 36px); color: var(--gold); font-style: italic; margin-top: 8px; }
+  .s1-date { color: #a8b8cc; font-size: 14px; margin-top: 16px; }
+  .s1-right { width: 340px; background: var(--steel); display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 0; padding: 30px 0; border-left: 6px solid var(--gold); }
+  .stat-block { text-align: center; padding: 20px 40px; width: 100%; }
+  .stat-block + .stat-block { border-top: 1px solid #2e4a72; }
+  .stat-n { font-family: Georgia, serif; font-size: 38px; font-weight: bold; color: white; }
+  .stat-l { font-size: 11px; color: #a8b8cc; margin-top: 4px; }
+
+  /* ─── CHIP / SECTION LABEL ─── */
+  .chip { background: var(--gold); color: white; font-size: 9px; font-weight: bold; letter-spacing: 2px; padding: 4px 14px; display: inline-block; margin-bottom: 10px; }
+  .slide-content { flex: 1; overflow-y: auto; padding: 20px 40px 12px; }
+  .h1 { font-family: Georgia, serif; font-size: clamp(20px, 2.5vw, 30px); font-weight: bold; line-height: 1.2; margin-bottom: 8px; }
+  .sub { font-size: 12px; color: var(--slate); margin-bottom: 18px; }
+
+  /* ─── SLIDE 2: COMPARISON ─── */
+  #s2 { background: var(--sand); }
+  .compare-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-top: 4px; }
+  .compare-col { border-radius: 4px; overflow: hidden; box-shadow: 0 4px 16px rgba(0,0,0,0.1); }
+  .compare-hdr { padding: 12px 16px; font-size: 13px; font-weight: bold; color: white; }
+  .compare-hdr.bad { background: var(--red); }
+  .compare-hdr.good { background: var(--green); }
+  .compare-body { background: white; padding: 10px; }
+  .compare-body.bad { background: #fdf0ee; }
+  .compare-body.good { background: #edf5f0; }
+  .cpt { padding: 8px 10px; font-size: 12px; color: var(--slate); border-bottom: 1px solid rgba(0,0,0,0.06); display: flex; gap: 8px; align-items: flex-start; }
+  .cpt::before { content: "—"; font-weight: bold; flex-shrink: 0; }
+  .cpt.bad::before { color: var(--red); }
+  .cpt.good::before { color: var(--green); }
+  .cpt:last-child { border-bottom: none; }
+  .inspired { font-size: 11px; color: var(--gold); font-style: italic; font-weight: bold; margin-top: 10px; }
+
+  /* ─── SLIDE 3: HOLDING COMPANY ADVANTAGE ─── */
+  #s3 { background: var(--white); }
+  .slide-intro { font-size: 12px; color: var(--slate); margin-bottom: 16px; line-height: 1.5; }
+  .grid-3x2 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+  .card { background: var(--mist); border-radius: 4px; padding: 14px 16px; border-left: 4px solid var(--gold); box-shadow: 0 2px 8px rgba(0,0,0,0.07); }
+  .card-icon { font-size: 20px; margin-bottom: 6px; }
+  .card-title { font-size: 12px; font-weight: bold; color: var(--navy); font-family: Georgia, serif; margin-bottom: 6px; }
+  .card-body { font-size: 11px; color: var(--slate); line-height: 1.5; }
+
+  /* ─── SLIDE 4: ABOUT ─── */
+  #s4 { background: var(--navy); }
+  #s4 .h1 { color: white; }
+  .about-layout { display: grid; grid-template-columns: 1fr 260px; gap: 20px; }
+  .bullet-row { background: #0a1530; border-left: 4px solid var(--gold); padding: 10px 14px; margin-bottom: 8px; }
+  .br-head { font-size: 11.5px; font-weight: bold; color: var(--gold); margin-bottom: 3px; }
+  .br-body { font-size: 11px; color: #c8d8ec; line-height: 1.45; }
+  .stat-panel { background: var(--steel); border-radius: 4px; padding: 20px; display: flex; flex-direction: column; gap: 0; }
+  .sp-item { text-align: center; padding: 14px 0; }
+  .sp-item + .sp-item { border-top: 1px solid #2e4a72; }
+  .sp-n { font-family: Georgia, serif; font-size: 30px; font-weight: bold; color: var(--gold); }
+  .sp-l { font-size: 10px; color: #a8b8cc; margin-top: 3px; }
+
+  /* ─── SLIDE 5: PORTFOLIO ─── */
+  #s5 { background: var(--sand); }
+  .portfolio-intro { font-size: 12px; color: var(--slate); margin-bottom: 16px; }
+  .port-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+  .port-card { background: white; border-radius: 4px; overflow: hidden; box-shadow: 0 4px 14px rgba(0,0,0,0.1); display: flex; flex-direction: column; }
+  .port-hdr { background: var(--navy); padding: 12px 14px; display: flex; justify-content: space-between; align-items: center; }
+  .port-name { font-family: Georgia, serif; font-size: 15px; font-weight: bold; color: white; }
+  .port-stake { background: var(--gold); color: white; font-size: 9px; font-weight: bold; padding: 4px 8px; }
+  .port-desc { font-size: 11px; color: var(--slate); font-style: italic; padding: 10px 14px 6px; }
+  .port-stats { padding: 6px 14px; flex: 1; }
+  .ps-row { display: flex; justify-content: space-between; align-items: center; padding: 7px 0; border-bottom: 1px solid #eee; }
+  .ps-row:last-child { border: none; }
+  .ps-n { font-family: Georgia, serif; font-size: 18px; font-weight: bold; color: var(--navy); }
+  .ps-l { font-size: 10px; color: var(--slate); }
+  .port-note { background: var(--mist); padding: 8px 14px; font-size: 10px; color: var(--steel); font-style: italic; }
+
+  /* ─── SLIDE 6: STRUCTURE ─── */
+  #s6 { background: white; }
+  .struct-wrap { display: flex; gap: 20px; }
+  .struct-chart { flex: 1; }
+  .struct-box { text-align: center; border-radius: 4px; padding: 12px 16px; margin: 0 auto; font-size: 12px; font-weight: bold; }
+  .sb-gold { background: var(--gold); color: white; max-width: 360px; }
+  .sb-navy { background: var(--navy); color: white; max-width: 500px; border-left: 4px solid var(--gold); }
+  .sb-steel { background: var(--mist); color: var(--navy); border: 1.5px solid var(--steel); max-width: 200px; }
+  .sb-pipe { background: #f5f0e8; color: var(--slate); border: 1.5px dashed var(--gold); max-width: 360px; font-size: 11px; font-style: italic; }
+  .arrow-down { width: 3px; background: var(--gold); height: 28px; margin: 0 auto; }
+  .arrow-down.dashed { background: none; border-left: 3px dashed var(--gold); }
+  .opco-row { display: flex; justify-content: center; gap: 14px; margin: 0; }
+  .arrow-row { display: flex; justify-content: center; gap: 14px; }
+  .mini-arrow { width: 3px; background: var(--steel); height: 24px; flex-shrink: 0; }
+  .struct-legend { width: 220px; }
+  .leg-box { background: var(--mist); border-radius: 4px; padding: 14px; }
+  .leg-title { font-size: 11px; font-weight: bold; color: var(--navy); margin-bottom: 10px; }
+  .leg-item { display: flex; align-items: flex-start; gap: 8px; margin-bottom: 10px; font-size: 10px; color: var(--slate); }
+  .leg-swatch { width: 14px; height: 14px; border-radius: 2px; flex-shrink: 0; margin-top: 1px; }
+
+  /* ─── SLIDE 7: TERMS ─── */
+  #s7 { background: var(--navy); }
+  #s7 .h1 { color: white; }
+  .terms-sub { font-size: 12px; color: var(--gold); font-style: italic; margin-bottom: 16px; }
+  .terms-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .term-card { background: #0a1530; border-left: 4px solid var(--gold); padding: 12px 14px; border-radius: 2px; }
+  .term-label { font-size: 11px; font-weight: bold; color: var(--gold); margin-bottom: 5px; }
+  .term-val { font-size: 11px; color: #c8d8ec; line-height: 1.5; }
+
+  /* ─── SLIDE 8: BENEFITS ─── */
+  #s8 { background: var(--sand); }
+  .benefit-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+  .benefit-card { background: white; border-radius: 4px; overflow: hidden; box-shadow: 0 3px 10px rgba(0,0,0,0.09); }
+  .benefit-hdr { background: var(--navy); padding: 10px 14px; font-size: 11.5px; font-weight: bold; color: white; display: flex; gap: 8px; align-items: center; }
+  .benefit-body { padding: 12px 14px; font-size: 11px; color: var(--slate); line-height: 1.55; }
+
+  /* ─── SLIDE 9: TRACK RECORD ─── */
+  #s9 { background: white; }
+  .track-layout { display: grid; grid-template-columns: 1fr 220px; gap: 20px; }
+  table { width: 100%; border-collapse: collapse; font-size: 11px; }
+  thead tr { background: var(--navy); color: white; }
+  th { padding: 9px 12px; text-align: left; font-size: 10.5px; }
+  td { padding: 8px 12px; border-bottom: 1px solid #e0e8f0; color: var(--slate); }
+  tr:nth-child(even) td { background: var(--mist); }
+  .kpi-col { display: flex; flex-direction: column; gap: 10px; }
+  .kpi-card { background: var(--navy); padding: 16px; text-align: center; }
+  .kpi-n { font-family: Georgia, serif; font-size: 32px; font-weight: bold; color: var(--gold); }
+  .kpi-l { font-size: 10px; color: #a8b8cc; margin-top: 4px; line-height: 1.4; }
+
+  /* ─── SLIDE 10: TEAM ─── */
+  #s10 { background: var(--navy); }
+  #s10 .h1 { color: white; }
+  .team-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+  .team-card { background: #0a1530; border-top: 3px solid var(--gold); padding: 14px; border-radius: 2px; }
+  .team-top { display: flex; gap: 12px; align-items: center; margin-bottom: 10px; }
+  .avatar { width: 44px; height: 44px; border-radius: 50%; background: var(--steel); border: 2px solid var(--gold); display: flex; align-items: center; justify-content: center; font-family: Georgia, serif; font-size: 14px; font-weight: bold; color: white; flex-shrink: 0; }
+  .team-name { font-family: Georgia, serif; font-size: 12px; font-weight: bold; color: white; }
+  .team-title { font-size: 10px; color: var(--gold); font-weight: bold; margin-top: 2px; }
+  .team-div { height: 1px; background: #1b3a6b; margin-bottom: 8px; }
+  .team-bg { font-size: 10px; color: #a8b8cc; line-height: 1.5; }
+  .team-footer { font-size: 10px; color: #a8b8cc; text-align: center; margin-top: 12px; }
+
+  /* ─── SLIDE 11: PIPELINE ─── */
+  #s11 { background: var(--sand); }
+  .pipe-layout { display: grid; grid-template-columns: 200px 1fr; gap: 20px; margin-bottom: 16px; }
+  .pipe-stat { background: var(--navy); padding: 24px; text-align: center; border-radius: 4px; display: flex; flex-direction: column; justify-content: center; }
+  .pipe-n { font-family: Georgia, serif; font-size: 52px; font-weight: bold; color: var(--gold); }
+  .pipe-l { font-size: 13px; color: white; margin-top: 6px; }
+  .pipe-list { }
+  .pipe-title { font-size: 12px; font-weight: bold; color: var(--navy); margin-bottom: 8px; }
+  .pipe-row { display: flex; align-items: center; gap: 8px; padding: 8px 12px; font-size: 11px; color: var(--slate); border-left: 3px solid var(--gold); margin-bottom: 5px; }
+  .pipe-row:nth-child(odd) { background: white; }
+  .pipe-row:nth-child(even) { background: var(--mist); }
+  .timeline-section { }
+  .tl-title { font-size: 12px; font-weight: bold; color: var(--navy); margin-bottom: 12px; }
+  .timeline { display: flex; align-items: flex-start; gap: 0; position: relative; }
+  .timeline::before { content: ''; position: absolute; top: 10px; left: 20px; right: 20px; height: 2px; background: var(--steel); z-index: 0; }
+  .tl-item { flex: 1; text-align: center; position: relative; z-index: 1; }
+  .tl-dot { width: 20px; height: 20px; border-radius: 50%; background: var(--gold); margin: 0 auto 8px; }
+  .tl-date { font-size: 10px; font-weight: bold; color: var(--steel); margin-bottom: 4px; }
+  .tl-desc { font-size: 9.5px; color: var(--slate); }
+  .cta-bar { background: var(--navy); color: white; padding: 12px 20px; font-size: 11px; font-style: italic; margin-top: 14px; border-radius: 2px; }
+
+  /* ─── SLIDE 12: COVER BACK ─── */
+  #s12 { background: var(--navy); }
+  .back-left { flex: 1; border-left: 7px solid var(--gold); padding: 50px 48px; display: flex; flex-direction: column; justify-content: center; }
+  .back-title { font-family: Georgia, serif; font-size: clamp(28px, 5vw, 56px); color: white; font-weight: bold; line-height: 1.1; margin-bottom: 20px; }
+  .back-body { font-size: 13px; color: #c8d8ec; line-height: 1.6; max-width: 500px; margin-bottom: 28px; }
+  .back-cta { background: var(--gold); color: white; font-size: 13px; font-weight: bold; padding: 12px 28px; display: inline-block; cursor: pointer; }
+  .back-right { width: 340px; background: var(--steel); display: flex; flex-direction: column; justify-content: center; align-items: center; padding: 40px 30px; gap: 6px; border-left: 6px solid var(--gold); }
+  .back-co { font-family: Georgia, serif; font-size: 16px; color: white; font-weight: bold; text-align: center; margin-bottom: 12px; }
+  .back-line { width: 100%; height: 1px; background: var(--gold); margin: 6px 0; }
+  .back-contact { font-size: 11px; color: #c8d8ec; text-align: center; line-height: 1.8; }
+  .back-note { font-size: 9px; color: #a8b8cc; text-align: center; margin-top: 16px; }
+
+  /* KEYBOARD HINT */
+  #hint { position: fixed; bottom: 18px; right: 20px; font-size: 10px; color: rgba(255,255,255,0.3); z-index: 300; }
+
+  /* Password Gate */
+  #pw-gate {
+    position: fixed; inset: 0; background: #0D1B3E;
+    display: flex; align-items: center; justify-content: center;
+    z-index: 9999; flex-direction: column; gap: 20px;
+  }
+  #pw-gate .pw-logo {
+    font-family: Georgia, serif; font-size: 22px; font-weight: bold;
+    color: #C8952A; letter-spacing: 1px; margin-bottom: 8px;
+  }
+  #pw-gate .pw-sub {
+    font-family: Calibri, sans-serif; font-size: 13px; color: #A8B8CC;
+    margin-bottom: 16px;
+  }
+  #pw-gate input {
+    background: #0A1530; border: 1px solid #1B3A6B; color: white;
+    padding: 12px 18px; font-size: 15px; border-radius: 3px;
+    width: 280px; outline: none; font-family: Calibri, sans-serif;
+    letter-spacing: 1px;
+  }
+  #pw-gate input:focus { border-color: #C8952A; }
+  #pw-gate button {
+    background: #C8952A; color: white; border: none;
+    padding: 12px 36px; font-size: 14px; font-weight: bold;
+    font-family: Calibri, sans-serif; border-radius: 3px;
+    cursor: pointer; letter-spacing: 0.5px;
+  }
+  #pw-gate button:hover { background: #b07d20; }
+  #pw-gate .pw-error {
+    color: #e05555; font-size: 12px; font-family: Calibri, sans-serif;
+    min-height: 18px;
+  }
+  #pw-gate .pw-box {
+    background: #0A1530; border: 1px solid #1B3A6B;
+    padding: 40px 48px; border-radius: 4px; display: flex;
+    flex-direction: column; align-items: center; gap: 14px;
+    box-shadow: 0 8px 32px rgba(0,0,0,0.5);
+  }
+
+</style>
+</head>
+<body>
+
+  <!-- PASSWORD GATE -->
+  <div id="pw-gate">
+    <div class="pw-box">
+      <div class="pw-logo">Duration Capital Partners</div>
+      <div class="pw-sub">This presentation is confidential. Please enter the access password.</div>
+      <input type="password" id="pw-input" placeholder="Password" onkeydown="if(event.key==='Enter')checkPW()" />
+      <button onclick="checkPW()">Access Presentation</button>
+      <div class="pw-error" id="pw-error"></div>
+    </div>
+  </div>
+  <script>
+    function checkPW() {
+      const val = document.getElementById('pw-input').value;
+      if (val === 'Emmett2026!!') {
+        document.getElementById('pw-gate').style.display = 'none';
+      } else {
+        document.getElementById('pw-error').textContent = 'Incorrect password. Please try again.';
+        document.getElementById('pw-input').value = '';
+        document.getElementById('pw-input').focus();
+      }
+    }
+  </script>
+
+
+<!-- NAV -->
+<div id="nav">
+  <div class="logo">Duration Capital Partners <span>/ Holding Company</span></div>
+  <button class="nav-btn" onclick="prev()">← Prev</button>
+  <span id="slideCounter">1 / 12</span>
+  <button class="nav-btn" onclick="next()">Next →</button>
+</div>
+
+<div id="deck">
+
+  <!-- SLIDE 1: COVER -->
+  <div class="slide active" id="s1">
+    <div style="display:flex;flex:1;">
+      <div class="s1-left">
+        <div class="s1-chip">TRANSPORTATION HOLDING COMPANY</div>
+        <div class="s1-title">Duration<br>Capital Partners</div>
+        <div class="s1-sub">Holding Company</div>
+        <div class="s1-date">Strategic Partner Offering  ·  March 2026</div>
+      </div>
+      <div class="s1-right">
+        <div class="stat-block"><div class="stat-n">$4.9B</div><div class="stat-l">AUM</div></div>
+        <div class="stat-block"><div class="stat-n">1.6x</div><div class="stat-l">Gross MOIC</div></div>
+        <div class="stat-block"><div class="stat-n">50+</div><div class="stat-l">Years Combined Experience</div></div>
+        <div class="stat-block"><div class="stat-n">$8B</div><div class="stat-l">Near-Term Pipeline</div></div>
+      </div>
+    </div>
+    <div class="footer">Confidential  ·  For Discussion Purposes Only</div>
+  </div>
+
+  <!-- SLIDE 2: WHY A HOLDING COMPANY -->
+  <div class="slide" id="s2">
+    <div class="slide-content">
+      <div class="chip">THE OPPORTUNITY</div>
+      <div class="h1" style="color:var(--navy)">A New Kind of Partnership:<br>Permanent Capital, Built for Families</div>
+      <div style="font-size:12px;color:var(--slate);margin-bottom:16px;line-height:1.55;">Duration Transportation Holdings is designed from the ground up for long-term family office and institutional shareholders who want meaningful, direct ownership of iconic North American transportation businesses — with full governance rights, no artificial exit pressure, and complete economic alignment with the Duration team.</div>
+      <div class="grid-3x2" style="gap:14px;">
+        <div class="card"><div class="card-icon">🏛</div><div class="card-title">Perpetual Shareholders, Not Fund Subscribers</div><div class="card-body">Founding partners receive direct equity in the holding company — not LP interests in a fund vehicle. You own a stake in the business itself, with no artificial fund lifecycle forcing premature exits.</div></div>
+        <div class="card"><div class="card-icon">⚖</div><div class="card-title">Board Governance & Transparency</div><div class="card-body">Founding shareholders hold Board seats proportional to their ownership. All major capital decisions — new acquisitions, capital calls above $100M — require founding shareholder approval.</div></div>
+        <div class="card"><div class="card-icon">🤝</div><div class="card-title">Economic Alignment at Every Level</div><div class="card-body">The Duration management team and principals invest alongside founding shareholders. Compensation is derived from holding company performance — not fees on committed capital.</div></div>
+        <div class="card"><div class="card-icon">🔓</div><div class="card-title">Annual Liquidity on Your Terms</div><div class="card-body">An independent, third-party mark-to-market valuation is conducted annually. Shareholders may transfer shares within a defined annual window — no gate risk, no forced exits, no redemption queues.</div></div>
+        <div class="card"><div class="card-icon">∞</div><div class="card-title">Hold the Best Assets Forever</div><div class="card-body">Without a fund expiry date, Duration is never forced to sell a high-performing asset simply to return capital. We exit only when it is strategically optimal — not because a clock ran out.</div></div>
+        <div class="card"><div class="card-icon">$</div><div class="card-title">No Fee Drag on Day One</div><div class="card-body">There is no traditional management fee on committed capital. The holding company's cost base is funded by portfolio company revenues — costs only scale as value is created.</div></div>
+      </div>
+    </div>
+    <div class="footer">Duration Capital Partners  ·  Holding Company Structure  ·  Confidential</div>
+  </div>
+
+  <!-- SLIDE 3: HOLDING COMPANY ADVANTAGE -->
+  <div class="slide" id="s3">
+    <div class="slide-content">
+      <div class="chip">OUR STRUCTURE</div>
+      <div class="h1" style="color:var(--navy)">The Holding Company Advantage:<br>Why This Structure Creates Superior Outcomes</div>
+      <div class="slide-intro">Duration Transportation Holdings is structured as a permanent capital holding company — enabling the team to focus entirely on building great businesses and compounding value over decades, fully aligned with its founding shareholders.</div>
+      <div class="grid-3x2">
+        <div class="card"><div class="card-icon">🏛</div><div class="card-title">Corporate Ownership Structure</div><div class="card-body">Founding shareholders hold direct equity in the holding company — not units in a fund vehicle. This means real governance rights, board representation, and true co-ownership of the underlying businesses.</div></div>
+        <div class="card"><div class="card-icon">∞</div><div class="card-title">No Artificial Exit Pressure</div><div class="card-body">Without a fund lifecycle, there is no pressure to sell high-quality assets before it makes sense. Assets are held indefinitely and monetized only when strategically optimal.</div></div>
+        <div class="card"><div class="card-icon">$</div><div class="card-title">Management Team Co-Invests</div><div class="card-body">The Duration team and principals invest their own capital alongside founding shareholders. Compensation flows from holding company performance — not from fees charged on committed capital.</div></div>
+        <div class="card"><div class="card-icon">🔓</div><div class="card-title">Annual Independent Valuation</div><div class="card-body">An independent third-party firm conducts a rigorous mark-to-market valuation annually. Shareholders may transfer shares within a defined annual window at those valuations.</div></div>
+        <div class="card"><div class="card-icon">🤝</div><div class="card-title">Family-Owned Business Access</div><div class="card-body">Duration's 9+ year reputation as a trusted, long-term partner opens doors that are closed to traditional buyers. Families choose Duration because we don't flip what we buy.</div></div>
+        <div class="card"><div class="card-icon">⚖</div><div class="card-title">Scalable, Low-Cost Structure</div><div class="card-body">The holding company's cost base is funded by revenues from portfolio businesses. As the portfolio grows, costs are absorbed — not charged back to shareholders on committed capital.</div></div>
+      </div>
+    </div>
+    <div class="footer">Duration Capital Partners  ·  Confidential  ·  March 2026</div>
+  </div>
+
+  <!-- SLIDE 4: ABOUT DURATION -->
+  <div class="slide" id="s4">
+    <div class="slide-content">
+      <div class="chip" style="background:var(--gold)">ABOUT DURATION</div>
+      <div class="h1" style="color:white">Duration Capital Partners:<br>Building Irreplaceable Transportation Businesses</div>
+      <div class="about-layout">
+        <div>
+          <div class="bullet-row"><div class="br-head">Specialized Transportation Investor</div><div class="br-body">Ports, railroads, airports, and irreplaceable logistics businesses — 80+ sub-sectors across Air, Land and Sea. North America focus.</div></div>
+          <div class="bullet-row"><div class="br-head">Proprietary Deal Flow</div><div class="br-body">90%+ of investments sourced on a bilateral basis, leveraging 50+ years of industry relationships and a roster of 19 transportation industry luminaries.</div></div>
+          <div class="bullet-row"><div class="br-head">Value-Add Operating Partners</div><div class="br-body">Former CEOs of JetBlue, Amtrak, Ports America, and UPS actively engaged in portfolio oversight and origination.</div></div>
+          <div class="bullet-row"><div class="br-head">Proven Track Record</div><div class="br-body">Originated at Oaktree; full team spun out independently in 2024. Consistent, risk-adjusted returns across multiple market cycles.</div></div>
+          <div class="bullet-row"><div class="br-head">Iconic, Irreplaceable Assets</div><div class="br-body">Target businesses with 10–40% FCF yields, natural monopoly characteristics, and contractual revenue — built to last generations.</div></div>
+        </div>
+        <div class="stat-panel">
+          <div class="sp-item"><div class="sp-n">$4.9B</div><div class="sp-l">Total AUM</div></div>
+          <div class="sp-item"><div class="sp-n">1.6x / 1.5x</div><div class="sp-l">Gross / Net MOIC</div></div>
+          <div class="sp-item"><div class="sp-n">93%</div><div class="sp-l">Bilateral Sourcing</div></div>
+          <div class="sp-item"><div class="sp-n">50+</div><div class="sp-l">Years Combined Experience</div></div>
+        </div>
+      </div>
+    </div>
+    <div class="footer">Duration Capital Partners  ·  As of December 31, 2025  ·  Confidential</div>
+  </div>
+
+  <!-- SLIDE 5: PORTFOLIO -->
+  <div class="slide" id="s5">
+    <div class="slide-content">
+      <div class="chip">PORTFOLIO</div>
+      <div class="h1" style="color:var(--navy)">Seeded Portfolio: Three Iconic Transportation Businesses</div>
+      <div class="portfolio-intro">Founding shareholders acquire stakes in three best-in-class businesses with ~$1.0B in combined equity value at entry. These are not fund assets — they become holding company assets.</div>
+      <div class="port-grid">
+        <div class="port-card">
+          <div class="port-hdr"><span class="port-name">Ports America</span><span class="port-stake">25% Stake</span></div>
+          <div class="port-desc">Largest port operating company in the United States</div>
+          <div class="port-stats">
+            <div class="ps-row"><span class="ps-n">70+</span><span class="ps-l">Port Operations</span></div>
+            <div class="ps-row"><span class="ps-n">6.6M</span><span class="ps-l">Annual Container Lifts</span></div>
+            <div class="ps-row"><span class="ps-n" style="font-size:13px">NY/NJ, Baltimore,<br>Savannah, Tacoma</span><span class="ps-l">Key Hubs</span></div>
+          </div>
+          <div class="port-note">Irreplaceable gateway infrastructure. Duration sold previous stake at 44.8% gross IRR / 2.6x MOIC.</div>
+        </div>
+        <div class="port-card">
+          <div class="port-hdr"><span class="port-name">Watco</span><span class="port-stake">40% Stake</span></div>
+          <div class="port-desc">Second-largest family-owned short-line railroad in the U.S.</div>
+          <div class="port-stats">
+            <div class="ps-row"><span class="ps-n">7,350+</span><span class="ps-l">Miles of Track</span></div>
+            <div class="ps-row"><span class="ps-n">43</span><span class="ps-l">Railroads</span></div>
+            <div class="ps-row"><span class="ps-n" style="font-size:13px">$1.7B→$3B+</span><span class="ps-l">Enterprise Value Growth</span></div>
+          </div>
+          <div class="port-note">Geographic monopolies in short-line rail. Managed Rail Vehicle co-invest returned 41.6% gross IRR.</div>
+        </div>
+        <div class="port-card">
+          <div class="port-hdr"><span class="port-name">CCM</span><span class="port-stake">100% Owned</span></div>
+          <div class="port-desc">Dedicated chassis pool for the Port of Savannah</div>
+          <div class="port-stats">
+            <div class="ps-row"><span class="ps-n">45,000</span><span class="ps-l">Chassis & Containers</span></div>
+            <div class="ps-row"><span class="ps-n">#1</span><span class="ps-l">Fastest Growing East Coast Port</span></div>
+            <div class="ps-row"><span class="ps-n">100%</span><span class="ps-l">Sole Provider</span></div>
+          </div>
+          <div class="port-note">Sole provider at Savannah — the fastest-growing major port on the U.S. East Coast.</div>
+        </div>
+      </div>
+    </div>
+    <div class="footer">Duration Capital Partners  ·  As of September 30, 2025  ·  Confidential</div>
+  </div>
+
+  <!-- SLIDE 6: STRUCTURE -->
+  <div class="slide" id="s6">
+    <div class="slide-content">
+      <div class="chip">STRUCTURE</div>
+      <div class="h1" style="color:var(--navy)">Duration Transportation Holdings: The Corporate Architecture</div>
+      <div class="struct-wrap">
+        <div class="struct-chart">
+          <div class="struct-box sb-gold" style="margin-bottom:0">Founding Shareholders<br><span style="font-size:10px;font-weight:normal">Family Offices · Sovereign Wealth Funds · Duration Team</span></div>
+          <div style="width:3px;height:28px;background:var(--gold);margin:0 auto"></div>
+          <div class="struct-box sb-navy" style="margin-bottom:0">Duration Transportation Holdings LLC<br><span style="font-size:10px;font-weight:normal">Permanent Capital Holding Company · Delaware C-Corp Structure</span></div>
+          <div style="display:flex;flex-direction:column;align-items:center">
+            <div style="width:3px;height:18px;background:var(--steel)"></div>
+            <div style="position:relative;width:75%;height:0;border-top:3px solid var(--steel)">
+              <div style="position:absolute;left:0;top:0;width:3px;height:18px;background:var(--steel)"></div>
+              <div style="position:absolute;left:50%;transform:translateX(-50%);top:0;width:3px;height:18px;background:var(--steel)"></div>
+              <div style="position:absolute;right:0;top:0;width:3px;height:18px;background:var(--steel)"></div>
+            </div>
+          </div>
+          <div class="opco-row" style="margin-bottom:0">
+            <div class="struct-box sb-steel" style="flex:1;max-width:none">Ports America<br>25% Equity Stake<br>Port Operations</div>
+            <div class="struct-box sb-steel" style="flex:1;max-width:none">Watco Companies<br>40% Equity Stake<br>Short-Line Rail</div>
+            <div class="struct-box sb-steel" style="flex:1;max-width:none">CCM<br>100% Ownership<br>Chassis / Logistics</div>
+          </div>
+          <div class="arrow-down dashed" style="margin:0 auto"></div>
+          <div class="struct-box sb-pipe" style="margin-bottom:0">Future Acquisitions · $8B Near-Term Pipeline<br>(Added via holding company capital calls — no new fund raises)</div>
+        </div>
+        <div class="struct-legend">
+          <div class="leg-box">
+            <div class="leg-title">Structure Key</div>
+            <div class="leg-item"><div class="leg-swatch" style="background:var(--gold)"></div>Founding Shareholder Tier — governance rights, board access</div>
+            <div class="leg-item"><div class="leg-swatch" style="background:var(--navy)"></div>Holding company — owns all assets, no fund expiry</div>
+            <div class="leg-item"><div class="leg-swatch" style="background:var(--mist);border:1px solid var(--steel)"></div>Operating companies — generate cash flow and capital appreciation</div>
+            <div class="leg-item"><div class="leg-swatch" style="background:#f5f0e8;border:1px dashed var(--gold)"></div>Pipeline — future acquisitions funded at holding company level</div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="footer">Duration Capital Partners  ·  Confidential  ·  March 2026</div>
+  </div>
+
+  <!-- SLIDE 7: TERMS -->
+  <div class="slide" id="s7">
+    <div class="slide-content">
+      <div class="chip">KEY TERMS</div>
+      <div class="h1" style="color:white">Founding Shareholder Terms</div>
+      <div class="terms-sub">Four founding family shareholders · $250M each · Permanent equity ownership — not a fund subscription</div>
+      <div class="terms-grid">
+        <div class="term-card"><div class="term-label">Investment Vehicle</div><div class="term-val">Duration Transportation Holdings LLC — Delaware holding company (C-Corp election). Shareholders receive equity, not LP interests.</div></div>
+        <div class="term-card"><div class="term-label">Shareholder Commitment</div><div class="term-val">$250 million per founding family · 4 families · $1 billion total founding capital</div></div>
+        <div class="term-card"><div class="term-label">Target Returns</div><div class="term-val">Gross TWR: 12–15% · Net TWR: 10–13%<br>Gross MOIC: 2.5–3.5x · Net MOIC: 2.0–3.0x</div></div>
+        <div class="term-card"><div class="term-label">Management Economics</div><div class="term-val">No traditional management fee. Management team compensation derives from holding company revenues and shared equity ownership — fully aligned with shareholders.</div></div>
+        <div class="term-card"><div class="term-label">Carry / Profit Share</div><div class="term-val">10–15% of realized gains above an 8% preferred return. No catch-up. Calculated per-shareholder. No high-watermark ambiguity.</div></div>
+        <div class="term-card"><div class="term-label">Liquidity Mechanism</div><div class="term-val">Annual share transfer window following full deployment. Independent third-party valuation. Shares offered first to existing shareholders. No forced exits.</div></div>
+        <div class="term-card"><div class="term-label">Governance</div><div class="term-val">Founding shareholders hold Board seats proportional to ownership. Approval required for capital calls >$100M and all new platform acquisitions.</div></div>
+        <div class="term-card"><div class="term-label">Valuation</div><div class="term-val">Independent third-party mark-to-market annually. Quarterly management reporting to all shareholders. Annual audited financials.</div></div>
+      </div>
+    </div>
+    <div class="footer">Duration Capital Partners  ·  Founding Shareholder Terms  ·  Confidential</div>
+  </div>
+
+  <!-- SLIDE 8: BENEFITS -->
+  <div class="slide" id="s8">
+    <div class="slide-content">
+      <div class="chip">SHAREHOLDER BENEFITS</div>
+      <div class="h1" style="color:var(--navy)">What Founding Shareholders Receive</div>
+      <div class="benefit-grid">
+        <div class="benefit-card"><div class="benefit-hdr">🏦 True Ownership — Not a Fund Unit</div><div class="benefit-body">Equity in Duration Transportation Holdings LLC. Founding shareholders are co-owners of the business alongside the Duration team — with governance rights, not just a redemption queue. Board representation available for $250M+ shareholders.</div></div>
+        <div class="benefit-card"><div class="benefit-hdr">📊 Seeded Portfolio at NAV</div><div class="benefit-body">Immediate exposure to three operational, cash-flowing businesses (Ports America, Watco, CCM) at current NAV — no blind pool risk. All assets have independent valuations and operating data available for diligence prior to commitment.</div></div>
+        <div class="benefit-card"><div class="benefit-hdr">🔭 $8B Near-Term Acquisition Pipeline</div><div class="benefit-body">Exclusive access to Duration's proprietary sourcing pipeline — iconic family-owned transportation companies being actively pursued in North America and Europe. Founding shareholders receive right of first offer on all co-investments.</div></div>
+        <div class="benefit-card"><div class="benefit-hdr">💡 No Management Fee Clock</div><div class="benefit-body">There is no annual management fee on committed capital. The Duration team's compensation is funded by holding company revenues — costs only scale as value is created.</div></div>
+        <div class="benefit-card"><div class="benefit-hdr">🔓 Annual Liquidity — Without Forced Exits</div><div class="benefit-body">Annual share transfer window based on independent mark-to-market. Shares traded between existing and approved new shareholders. No gate risk. Designed for multi-generational family office portfolios.</div></div>
+        <div class="benefit-card"><div class="benefit-hdr">⭐ Preferred Economics on All Future Deals</div><div class="benefit-body">Founding shareholders receive Most Favored Nation co-investment rights, zero fees on co-investments, and right of first refusal on all future capital raises. Priority allocation to large co-investment opportunities expected every 6–12 months.</div></div>
+      </div>
+    </div>
+    <div class="footer">Duration Capital Partners  ·  Confidential  ·  March 2026</div>
+  </div>
+
+  <!-- SLIDE 9: TRACK RECORD -->
+  <div class="slide" id="s9">
+    <div class="slide-content">
+      <div class="chip">TRACK RECORD</div>
+      <div class="h1" style="color:var(--navy)">Proven Returns Across Market Cycles</div>
+      <div class="track-layout">
+        <div>
+          <table>
+            <thead><tr><th>Vehicle</th><th>Vintage</th><th>Capital</th><th>Gross</th><th>Net</th></tr></thead>
+            <tbody>
+              <tr><td>Transportation Infrastructure Fund (TIF)</td><td>2018</td><td>$1.5B</td><td>13.5% · 1.9x</td><td>10.5% · 1.4x</td></tr>
+              <tr><td>TICP (Open-End Predecessor)</td><td>2022</td><td>$1.0B</td><td>—</td><td>7.8% · 1.1x</td></tr>
+              <tr><td>Ports America Continuation Funds</td><td>2018</td><td>$1.1B</td><td>44.8% · 2.6x</td><td>39.5% · 2.4x</td></tr>
+              <tr><td>Ports America Capital Partners</td><td>2022</td><td>$781M</td><td>—</td><td>15.7% · 1.5x</td></tr>
+              <tr><td>Mainstay Investors</td><td>2023</td><td>$355M</td><td>—</td><td>9.6% · 1.3x</td></tr>
+              <tr><td>Managed Rail Vehicles (MRV, GOLD, ARV)</td><td>2025</td><td>$749M</td><td>41.6% · 1.2x</td><td>36.2% · 1.2x</td></tr>
+            </tbody>
+          </table>
+          <div style="font-size:9px;color:#999;margin-top:8px">As of December 31, 2025. Past performance is not indicative of future results. Oaktree-era track record included for team continuity reference only.</div>
+        </div>
+        <div class="kpi-col">
+          <div class="kpi-card"><div class="kpi-n">1.6x</div><div class="kpi-l">Gross MOIC<br>(Combined)</div></div>
+          <div class="kpi-card"><div class="kpi-n">1.5x</div><div class="kpi-l">Net MOIC<br>(Combined)</div></div>
+          <div class="kpi-card"><div class="kpi-n">93%</div><div class="kpi-l">Bilateral<br>Sourcing</div></div>
+        </div>
+      </div>
+    </div>
+    <div class="footer">Duration Capital Partners  ·  Past performance not indicative of future results  ·  As of December 31, 2025</div>
+  </div>
+
+  <!-- SLIDE 10: TEAM -->
+  <div class="slide" id="s10">
+    <div class="slide-content">
+      <div class="chip" style="background:var(--gold)">LEADERSHIP</div>
+      <div class="h1" style="color:white">The Duration Team: Operators, Not Allocators</div>
+      <!-- Row 1: 3 large cards — Emmett, Josh, John Frank -->
+      <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-bottom:12px">
+        <div class="team-card">
+          <div class="team-top"><div class="avatar">EM</div><div><div class="team-name">Emmett McCann</div><div class="team-title">Co-CEO & Co-Portfolio Manager</div></div></div>
+          <div class="team-div"></div>
+          <div class="team-bg">Former Oaktree Managing Director · 15+ years transportation investing · Investment Committee</div>
+        </div>
+        <div class="team-card">
+          <div class="team-top"><div class="avatar">JC</div><div><div class="team-name">Josh Connor</div><div class="team-title">Co-CEO & Co-Portfolio Manager</div></div></div>
+          <div class="team-div"></div>
+          <div class="team-bg">Former Oaktree Managing Director · 10+ years transportation investing · Investment Committee</div>
+        </div>
+        <div class="team-card">
+          <div class="team-top"><div class="avatar">JF</div><div><div class="team-name">John Frank</div><div class="team-title">Chairman</div></div></div>
+          <div class="team-div"></div>
+          <div class="team-bg">Senior Advisor · Investment Committee</div>
+        </div>
+      </div>
+      <!-- Row 2: 4 smaller cards — Dave, James, Ian, Dennis -->
+      <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:12px">
+        <div class="team-card" style="padding:12px">
+          <div class="team-top" style="gap:9px"><div class="avatar" style="width:36px;height:36px;font-size:11px;flex-shrink:0">DB</div><div><div class="team-name" style="font-size:11px">Dave Barger</div><div class="team-title" style="font-size:9px">Operating Partner, Co-Chair</div></div></div>
+          <div class="team-div"></div>
+          <div class="team-bg" style="font-size:9px">Former CEO of JetBlue Airways</div>
+        </div>
+        <div class="team-card" style="padding:12px">
+          <div class="team-top" style="gap:9px"><div class="avatar" style="width:36px;height:36px;font-size:11px;flex-shrink:0">JK</div><div><div class="team-name" style="font-size:11px">James Kowalishin</div><div class="team-title" style="font-size:9px">Operating Partner, Co-Chair</div></div></div>
+          <div class="team-div"></div>
+          <div class="team-bg" style="font-size:9px">Former MD, AIG Infrastructure</div>
+        </div>
+        <div class="team-card" style="padding:12px">
+          <div class="team-top" style="gap:9px"><div class="avatar" style="width:36px;height:36px;font-size:11px;flex-shrink:0">IS</div><div><div class="team-name" style="font-size:11px">Ian Schapiro</div><div class="team-title" style="font-size:9px">Senior Advisor</div></div></div>
+          <div class="team-div"></div>
+          <div class="team-bg" style="font-size:9px">Investment Committee</div>
+        </div>
+        <div class="team-card" style="padding:12px">
+          <div class="team-top" style="gap:9px"><div class="avatar" style="width:36px;height:36px;font-size:11px;flex-shrink:0">DP</div><div><div class="team-name" style="font-size:11px">Dennis Paul</div><div class="team-title" style="font-size:9px">[Title]</div></div></div>
+          <div class="team-div"></div>
+          <div class="team-bg" style="font-size:9px">Former Senior Advisor, Blackstone</div>
+        </div>
+      </div>
+      <div class="team-footer">+ 13 Additional Investment & Operations Professionals  ·  19 Transportation Industry Specialists (Former CEOs, COOs, and Regulators)</div>
+    </div>
+    <div class="footer">Duration Capital Partners  ·  As of December 31, 2025  ·  Confidential</div>
+  </div>
+
+  <!-- SLIDE 11: PIPELINE -->
+  <div class="slide" id="s11">
+    <div class="slide-content">
+      <div class="chip">NEXT STEPS</div>
+      <div class="h1" style="color:var(--navy)">Pipeline & Path to Close</div>
+      <div class="pipe-layout">
+        <div class="pipe-stat"><div class="pipe-n">$8B</div><div class="pipe-l">Near-Term<br>Acquisition Pipeline</div></div>
+        <div class="pipe-list">
+          <div class="pipe-title">Active Pipeline Highlights</div>
+          <div class="pipe-row">Iconic family-owned short-line railroads — actively in diligence</div>
+          <div class="pipe-row">Gulf Coast port terminal expansion — exclusive bilateral discussions</div>
+          <div class="pipe-row">Aviation ground services platform — identified, management engaged</div>
+          <div class="pipe-row">Great Lakes dry-bulk shipping — 37mm+ tons p.a., proprietary deal</div>
+          <div class="pipe-row">Regional airport privatization — government partner in negotiation</div>
+        </div>
+      </div>
+      <div class="timeline-section">
+        <div class="tl-title">Timeline to Close</div>
+        <div class="timeline">
+          <div class="tl-item"><div class="tl-dot"></div><div class="tl-date">Q1–Q2 2026</div><div class="tl-desc">Founding Shareholder Commitments</div></div>
+          <div class="tl-item"><div class="tl-dot"></div><div class="tl-date">Q2 2026</div><div class="tl-desc">Holding Company Formation & Legal Docs</div></div>
+          <div class="tl-item"><div class="tl-dot"></div><div class="tl-date">Q2–Q3 2026</div><div class="tl-desc">Asset Transfer to Holdco; First Capital Call</div></div>
+          <div class="tl-item"><div class="tl-dot"></div><div class="tl-date">Q3 2026</div><div class="tl-desc">First Major Co-Investment Opportunity</div></div>
+          <div class="tl-item"><div class="tl-dot"></div><div class="tl-date">Q4 2026+</div><div class="tl-desc">Ongoing Acquisitions & Shareholder Calls</div></div>
+        </div>
+      </div>
+      <div class="cta-bar">To discuss founding shareholder participation, please contact Duration Capital Partners directly. Capital commitments targeted for 1H 2026.</div>
+    </div>
+    <div class="footer">Duration Capital Partners  ·  Confidential  ·  March 2026</div>
+  </div>
+
+  <!-- SLIDE 12: BACK COVER -->
+  <div class="slide" id="s12">
+    <div style="display:flex;flex:1;">
+      <div class="back-left">
+        <div class="back-title">Built to Last.<br>Owned Together.</div>
+        <div class="back-body">Duration Transportation Holdings LLC invites four founding family partners to own irreplaceable North American transportation businesses alongside us — permanently, transparently, and on fully aligned terms.</div>
+        <div class="back-cta">Contact Duration →</div>
+      </div>
+      <div class="back-right">
+        <div class="back-co">Duration Capital Partners LLC</div>
+        <div class="back-line"></div>
+        <div class="back-contact">
+          Emmett McCann, Co-CEO<br>
+          Josh Connor, Co-CEO<br>
+          Nate Quinn, VP – Investor Relations<br><br>
+          <span style="color:var(--gold);font-style:italic">www.durationcapital.com</span>
+        </div>
+        <div class="back-note">Confidential — March 2026<br>This presentation is for discussion purposes only and does not constitute an offer to sell securities. Past performance is not indicative of future results.</div>
+      </div>
+    </div>
+    <div class="footer">Confidential  ·  For Discussion Purposes Only</div>
+  </div>
+
+</div><!-- /deck -->
+
+<!-- PROGRESS -->
+<div id="progress"><div id="progressBar"></div></div>
+<!-- DOTS -->
+<div id="dots"></div>
+<div id="hint">← → arrow keys to navigate</div>
+
+<script>
+const slides = document.querySelectorAll('.slide');
+const total = slides.length;
+let current = 0;
+
+const dotsEl = document.getElementById('dots');
+for (let i = 0; i < total; i++) {
+  const d = document.createElement('div');
+  d.className = 'dot' + (i === 0 ? ' active' : '');
+  d.onclick = () => goTo(i);
+  dotsEl.appendChild(d);
+}
+
+function goTo(n) {
+  slides[current].classList.remove('active');
+  dotsEl.children[current].classList.remove('active');
+  current = Math.max(0, Math.min(total - 1, n));
+  slides[current].classList.add('active');
+  dotsEl.children[current].classList.add('active');
+  document.getElementById('slideCounter').textContent = `${current + 1} / ${total}`;
+  document.getElementById('progressBar').style.width = `${(current + 1) / total * 100}%`;
+}
+
+function next() { goTo(current + 1); }
+function prev() { goTo(current - 1); }
+
+document.addEventListener('keydown', e => {
+  if (e.key === 'ArrowRight' || e.key === 'ArrowDown') next();
+  if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') prev();
+});
+
+// Touch support
+let tx = 0;
+document.addEventListener('touchstart', e => { tx = e.touches[0].clientX; });
+document.addEventListener('touchend', e => {
+  const dx = tx - e.changedTouches[0].clientX;
+  if (Math.abs(dx) > 40) dx > 0 ? next() : prev();
+});
+
+goTo(0);
+</script>
+</body>
+</html>
